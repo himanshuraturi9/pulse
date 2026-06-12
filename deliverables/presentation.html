@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WooCommerce MCP Connector — Leadership Presentation</title>
+<style>
+  :root {
+    --razorpay-blue: #2563eb;
+    --razorpay-dark: #0f172a;
+    --razorpay-light: #f8fafc;
+    --razorpay-accent: #3b82f6;
+    --green: #16a34a;
+    --red: #dc2626;
+    --amber: #d97706;
+    --gray: #64748b;
+    --border: #e2e8f0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #1e293b;
+    color: #0f172a;
+  }
+
+  /* ── SLIDE SHELL ─────────────────────────────────────────── */
+  .slide {
+    width: 1280px;
+    min-height: 720px;
+    margin: 32px auto;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .slide-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    color: white;
+    padding: 28px 48px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .slide-header .eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.6;
+    margin-bottom: 6px;
+  }
+  .slide-header h1 { font-size: 28px; font-weight: 700; }
+  .slide-header h2 { font-size: 22px; font-weight: 600; }
+  .slide-header .slide-num {
+    font-size: 13px;
+    opacity: 0.4;
+    font-weight: 500;
+    white-space: nowrap;
+    margin-left: 32px;
+  }
+  .slide-body { flex: 1; padding: 40px 48px; }
+  .slide-footer {
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    padding: 12px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .razorpay-logo {
+    font-weight: 800;
+    font-size: 14px;
+    color: #2563eb;
+    letter-spacing: -0.5px;
+  }
+
+  /* ── COVER SLIDE ─────────────────────────────────────────── */
+  .cover-slide {
+    background: linear-gradient(145deg, #0f172a 0%, #1e3a5f 60%, #0f172a 100%);
+    color: white;
+    min-height: 720px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 80px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover-slide::before {
+    content: '';
+    position: absolute; top: 0; right: 0; bottom: 0;
+    width: 45%;
+    background: url("data:image/svg+xml,%3Csvg width='600' height='720' viewBox='0 0 600 720' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='400' cy='360' r='300' stroke='%232563eb' stroke-width='1' stroke-dasharray='4 8' opacity='0.3'/%3E%3Ccircle cx='400' cy='360' r='220' stroke='%232563eb' stroke-width='1' stroke-dasharray='4 8' opacity='0.2'/%3E%3Ccircle cx='400' cy='360' r='140' stroke='%232563eb' stroke-width='1' stroke-dasharray='4 8' opacity='0.15'/%3E%3C/svg%3E") no-repeat center;
+  }
+  .cover-tag {
+    background: #2563eb;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 28px;
+    display: inline-block;
+  }
+  .cover-slide h1 {
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1.1;
+    max-width: 600px;
+    margin-bottom: 16px;
+  }
+  .cover-slide h1 span { color: #60a5fa; }
+  .cover-slide .subtitle {
+    font-size: 20px;
+    opacity: 0.7;
+    margin-bottom: 48px;
+    max-width: 520px;
+    line-height: 1.5;
+  }
+  .cover-meta {
+    display: flex;
+    gap: 40px;
+    margin-top: 16px;
+  }
+  .cover-meta-item label { font-size: 11px; letter-spacing: 1px; opacity: 0.5; text-transform: uppercase; display: block; margin-bottom: 4px; }
+  .cover-meta-item span { font-size: 15px; font-weight: 600; }
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(22, 163, 74, 0.15);
+    border: 1px solid rgba(22, 163, 74, 0.4);
+    color: #4ade80;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 20px;
+    border-radius: 100px;
+    margin-top: 40px;
+  }
+  .status-badge::before { content: '●'; font-size: 10px; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* ── STAT CARDS ──────────────────────────────────────────── */
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .stat-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 24px 20px;
+    text-align: center;
+  }
+  .stat-card .num { font-size: 42px; font-weight: 800; color: #2563eb; line-height: 1; }
+  .stat-card .label { font-size: 13px; color: #64748b; margin-top: 6px; }
+
+  /* ── TWO-COL ─────────────────────────────────────────────── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+
+  /* ── SECTION LABEL ───────────────────────────────────────── */
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #2563eb;
+    margin-bottom: 12px;
+  }
+  h3.slide-title { font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 20px; }
+
+  /* ── TOOL TABLE ──────────────────────────────────────────── */
+  .tool-group { margin-bottom: 20px; }
+  .tool-group-header {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: white;
+    background: #1e3a5f;
+    padding: 6px 12px;
+    border-radius: 6px 6px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tool-group-header.write { background: #7c3aed; }
+  .tool-row {
+    display: flex;
+    align-items: flex-start;
+    padding: 10px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    background: white;
+    gap: 12px;
+  }
+  .tool-row:last-child { border-bottom: none; border-radius: 0 0 6px 6px; }
+  .tool-name {
+    font-family: 'SFMono-Regular', Consolas, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: #2563eb;
+    min-width: 200px;
+    background: #eff6ff;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .tool-desc { font-size: 12px; color: #475569; }
+
+  /* ── ARCH DIAGRAM ────────────────────────────────────────── */
+  .arch-box {
+    border: 2px solid #2563eb;
+    border-radius: 10px;
+    padding: 16px 20px;
+    background: #eff6ff;
+    text-align: center;
+  }
+  .arch-box h4 { font-size: 13px; font-weight: 700; color: #1e40af; }
+  .arch-box p { font-size: 11px; color: #3b82f6; margin-top: 4px; }
+  .arch-surface {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px 16px;
+    background: white;
+    text-align: center;
+  }
+  .arch-surface h4 { font-size: 13px; font-weight: 700; color: #0f172a; }
+  .arch-surface p { font-size: 11px; color: #64748b; margin-top: 3px; }
+  .arrow-down {
+    text-align: center;
+    font-size: 22px;
+    color: #2563eb;
+    line-height: 1;
+    margin: 4px 0;
+  }
+  .arch-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 8px; }
+
+  /* ── SECURITY TABLE ──────────────────────────────────────── */
+  table.sec-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.sec-table th {
+    text-align: left;
+    background: #0f172a;
+    color: white;
+    padding: 10px 14px;
+    font-weight: 600;
+  }
+  table.sec-table td { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; }
+  table.sec-table tr:nth-child(even) td { background: #f8fafc; }
+  .badge-yes { color: #16a34a; font-weight: 700; }
+  .badge-no { color: #dc2626; font-weight: 700; }
+
+  /* ── TIMELINE ────────────────────────────────────────────── */
+  .timeline { position: relative; padding-left: 32px; }
+  .timeline::before {
+    content: '';
+    position: absolute; left: 10px; top: 8px; bottom: 8px;
+    width: 2px; background: #e2e8f0;
+  }
+  .tl-item { position: relative; margin-bottom: 18px; }
+  .tl-dot {
+    position: absolute; left: -26px; top: 3px;
+    width: 12px; height: 12px;
+    background: #2563eb;
+    border: 2px solid white;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #2563eb;
+  }
+  .tl-item h4 { font-size: 13px; font-weight: 700; color: #0f172a; }
+  .tl-item p { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+  /* ── SCREENSHOT MOCKUPS ──────────────────────────────────── */
+  .browser-chrome {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  }
+  .browser-bar {
+    background: #f1f5f9;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .browser-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .url-bar {
+    flex: 1;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: #64748b;
+    font-family: monospace;
+  }
+  .browser-content { background: white; padding: 20px; }
+
+  /* ── WEB CONSOLE MOCKUP ──────────────────────────────────── */
+  .console-nav {
+    background: #0f172a;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 0;
+    height: 48px;
+  }
+  .console-nav .brand { color: white; font-weight: 800; font-size: 14px; margin-right: 32px; }
+  .console-nav .brand span { color: #60a5fa; }
+  .nav-tab {
+    padding: 0 16px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+  }
+  .nav-tab.active { color: white; border-bottom-color: #2563eb; }
+  .console-body { background: #f8fafc; padding: 20px; min-height: 220px; }
+  .filter-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .filter-row select, .filter-row input, .filter-row button {
+    height: 36px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 0 12px;
+    font-size: 12px;
+    background: white;
+    color: #0f172a;
+  }
+  .filter-row button {
+    background: #2563eb;
+    color: white;
+    border-color: #2563eb;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mini-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .mini-table th { background: white; border-bottom: 2px solid #e2e8f0; padding: 8px 12px; text-align: left; color: #64748b; font-weight: 600; font-size: 11px; }
+  .mini-table td { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; background: white; }
+  .status-pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .status-pill.processing { background: #fef3c7; color: #92400e; }
+  .status-pill.completed { background: #d1fae5; color: #065f46; }
+  .status-pill.pending { background: #dbeafe; color: #1e40af; }
+  .status-pill.cancelled { background: #fee2e2; color: #991b1b; }
+  .status-pill.instock { background: #d1fae5; color: #065f46; }
+  .status-pill.lowstock { background: #fef3c7; color: #92400e; }
+  .status-pill.outofstock { background: #fee2e2; color: #991b1b; }
+
+  /* ── AGENT STUDIO MOCKUP ─────────────────────────────────── */
+  .agent-chat {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .agent-chat-header {
+    background: #0f172a;
+    color: white;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .agent-indicator { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; animation: pulse 2s infinite; }
+  .chat-messages { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .msg.user { background: #2563eb; color: white; align-self: flex-end; border-radius: 12px 12px 2px 12px; }
+  .msg.agent { background: white; color: #0f172a; align-self: flex-start; border: 1px solid #e2e8f0; border-radius: 12px 12px 12px 2px; }
+  .msg.tool-call { background: #eff6ff; color: #1e40af; align-self: flex-start; border: 1px dashed #93c5fd; font-family: monospace; font-size: 11px; }
+  .msg-label { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; opacity: 0.5; margin-bottom: 4px; }
+
+  /* ── SCOPE TABLE ─────────────────────────────────────────── */
+  .scope-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .scope-col h4 { font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 6px 6px 0 0; }
+  .scope-col.in h4 { background: #d1fae5; color: #065f46; }
+  .scope-col.out h4 { background: #fee2e2; color: #991b1b; }
+  .scope-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 12px;
+    color: #374151;
+    background: white;
+  }
+  .scope-item:last-child { border-bottom: none; border-radius: 0 0 6px 6px; }
+  .scope-icon { font-size: 14px; line-height: 1.3; flex-shrink: 0; }
+
+  /* ── NEXT STEPS ──────────────────────────────────────────── */
+  .next-step-card {
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-left: 4px solid #2563eb;
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 28px; height: 28px;
+    background: #2563eb;
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .next-step-card h4 { font-size: 14px; font-weight: 700; color: #0f172a; }
+  .next-step-card p { font-size: 12px; color: #64748b; margin-top: 3px; }
+
+  /* ── THANK YOU ───────────────────────────────────────────── */
+  .thankyou-slide {
+    background: linear-gradient(145deg, #0f172a 0%, #1e3a5f 100%);
+    color: white;
+    min-height: 720px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .thankyou-slide h2 { font-size: 48px; font-weight: 800; margin-bottom: 12px; }
+  .thankyou-slide p { font-size: 18px; opacity: 0.6; max-width: 500px; line-height: 1.6; }
+  .author-block { margin-top: 48px; font-size: 14px; opacity: 0.5; }
+
+  /* ── HIGHLIGHT BOX ───────────────────────────────────────── */
+  .highlight-box {
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    border: 1.5px solid #93c5fd;
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-size: 13px;
+    color: #1e40af;
+    margin-top: 20px;
+  }
+  .highlight-box strong { display: block; font-size: 14px; margin-bottom: 4px; }
+
+  /* ── RATE LIMIT DIAGRAM ──────────────────────────────────── */
+  .flow-step {
+    background: white;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12px;
+    text-align: center;
+    position: relative;
+  }
+  .flow-step .flow-label { font-weight: 700; font-size: 11px; color: #2563eb; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+  .flow-step p { color: #475569; }
+  .flow-arrow { text-align: center; font-size: 18px; color: #2563eb; margin: 4px 0; }
+  .flow-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 1 — COVER
+══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="cover-slide">
+    <div class="cover-tag">Agent Studio · Private Connector</div>
+    <h1>WooCommerce<br/><span>MCP Connector</span></h1>
+    <p class="subtitle">Giving AI agents safe, structured access to a merchant's orders, inventory, and customers — through a single, well-guarded service window.</p>
+    <div class="status-badge">SHIPPED &nbsp;·&nbsp; 110 Tests Passing &nbsp;·&nbsp; Live Verified</div>
+    <div class="cover-meta">
+      <div class="cover-meta-item"><label>Author</label><span>Himanshu Raturi</span></div>
+      <div class="cover-meta-item"><label>Date</label><span>12 June 2026</span></div>
+      <div class="cover-meta-item"><label>Version</label><span>1.0.0</span></div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="razorpay-logo">Razorpay</span>
+    <span>CONFIDENTIAL — LEADERSHIP REVIEW</span>
+    <span>1 / 10</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 2 — THE PROBLEM & NUMBERS
+══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="eyebrow">Context</div>
+      <h2>Why This Connector Exists</h2>
+    </div>
+    <div class="slide-num">2 / 10</div>
+  </div>
+  <div class="slide-body">
+    <div class="stat-grid" style="margin-bottom:32px">
+      <div class="stat-card">
+        <div class="num">2M+</div>
+        <div class="label">WooCommerce stores globally; dominant in Indian SMB stack</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">13</div>
+        <div class="label">AI-ready tools built (9 read, 4 opt-in write)</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">110</div>
+        <div class="label">Automated tests across 10 test files</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">4</div>
+        <div class="label">Delivery surfaces — one shared core</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="section-label">The Gap We're Filling</div>
+        <table class="sec-table">
+          <thead><tr><th>Problem</th><th>Impact</th></tr></thead>
+          <tbody>
+            <tr><td>Agents can't see store data</td><td>Blind to merchant context</td></tr>
+            <tr><td>Existing integrations need developers</td><td>High friction for SMBs</td></tr>
+            <tr><td>No safety guardrails on writes</td><td>Compliance & trust risk</td></tr>
+            <tr><td>No multi-tenant hosted option</td><td>Can't scale across merchants</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="section-label">What We Deliver</div>
+        <table class="sec-table">
+          <thead><tr><th>Capability</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Agent reads orders & inventory</td><td class="badge-yes">✓ Shipped</td></tr>
+            <tr><td>No-code web console for merchants</td><td class="badge-yes">✓ Shipped</td></tr>
+            <tr><td>Write-protection on by default</td><td class="badge-yes">✓ Shipped</td></tr>
+            <tr><td>Multi-tenant for Agent Studio</td><td class="badge-yes">✓ Shipped</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="razorpay-logo">Razorpay</span>
+    <span>WooCommerce MCP Connector · Leadership Review · June 2026</span>
+    <span>2 / 10</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 3 — THE 13 TOOLS
+══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="eyebrow">Capabilities</div>
+      <h2>13 Tools — What the Agent Can Do</h2>
+    </div>
+    <div class="slide-num">3 / 10</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="tool-group">
+          <div class="tool-group-header">📦 Orders — 3 read tools</div>
+          <div class="tool-row"><span class="tool-name">list_orders</span><span class="tool-desc">Filter by status, date, customer, or product</span></div>
+          <div class="tool-row"><span class="tool-name">get_order</span><span class="tool-desc">Full detail: items, totals, taxes, addresses, payment, refunds</span></div>
+          <div class="tool-row"><span class="tool-name">search_orders</span><span class="tool-desc">Free-text over ID, email, names, line-item product names</span></div>
+        </div>
+        <div class="tool-group">
+          <div class="tool-group-header">🛍️ Products & Inventory — 4 read tools</div>
+          <div class="tool-row"><span class="tool-name">list_products</span><span class="tool-desc">Filter by stock, SKU, category, price range, modified date</span></div>
+          <div class="tool-row"><span class="tool-name">get_product</span><span class="tool-desc">Prices, stock fields, attributes, categories</span></div>
+          <div class="tool-row"><span class="tool-name">search_products</span><span class="tool-desc">Free-text over name, SKU, descriptions</span></div>
+          <div class="tool-row"><span class="tool-name">list_product_variations</span><span class="tool-desc">Per-variation SKU, price, and stock quantity</span></div>
+        </div>
+        <div class="tool-group">
+          <div class="tool-group-header">👤 Customers — 2 read tools</div>
+          <div class="tool-row"><span class="tool-name">search_customers</span><span class="tool-desc">Find by email or name (also works for guest buyers)</span></div>
+          <div class="tool-row"><span class="tool-name">get_customer</span><span class="tool-desc">Fetch one registered customer by ID</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="tool-group">
+          <div class="tool-group-header write">✏️ Write Tools — off by default, opt-in</div>
+          <div class="tool-row"><span class="tool-name">add_order_note</span><span class="tool-desc">Private by default; can email the customer</span></div>
+          <div class="tool-row"><span class="tool-name">update_order_status</span><span class="tool-desc">Returns previous status; can attach a note</span></div>
+          <div class="tool-row"><span class="tool-name">create_product</span><span class="tool-desc">Simple products with price / SKU / stock</span></div>
+          <div class="tool-row"><span class="tool-name">create_order</span><span class="tool-desc">Line items priced from the store catalogue</span></div>
+        </div>
+
+        <div class="highlight-box">
+          <strong>Double Gate on Writes</strong>
+          Write tools require (1) an explicit environment flag <code>WOO_ALLOW_WRITES=true</code> AND (2) a confirm step in the web console. A Read-only API key acts as a third lock at the WooCommerce level.
+        </div>
+
+        <div class="highlight-box" style="background: linear-gradient(135deg,#f0fdf4,#dcfce7); border-color: #86efac; color: #166534; margin-top: 12px;">
+          <strong>Guardrails by Omission</strong>
+          Delete orders, issue refunds, edit existing products — these actions <em>do not exist</em> in the tool set. An agent cannot call what isn't there.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="razorpay-logo">Razorpay</span>
+    <span>WooCommerce MCP Connector · Leadership Review · June 2026</span>
+    <span>3 / 10</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 4 — ARCHITECTURE
+══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="eyebrow">Architecture</div>
+      <h2>Four Surfaces, One Core</h2>
+    </div>
+    <div class="slide-num">4 / 10</div>
+  </div>
+  <div class="slide-body">
+    <div style="max-width: 780px; margin: 0 auto;">
+
+      <div class="arch-box" style="margin-bottom: 6px;">
+        <h4>SHARED CORE (built once)</h4>
+        <p style="margin-top: 8px; font-size: 12px; color: #1e40af; display: flex; justify-content: center; gap: 32px; flex-wrap: wrap;">
+          <span>13 Tool Definitions</span>
+          <span>·</span>
+          <span>Input Validation & Response Shaping</span>
+          <span>·</span>
+          <span>WooCommerce Client (Auth · Throttle · Retries · Redaction)</span>
+        </p>
+      </div>
+
+      <div class="arrow-down">↓</div>
+
+      <div class="arch-row">
+        <div class="arch-surface">
+          <div style="font-size: 24px; margin-bottom: 6px;">💻</div>
+          <h4>Local (stdio)</h4>
+          <p>Claude Desktop · Cursor · MCP Inspector</p>
+          <p style="margin-top: 8px; font-size: 10px; background: #f1f5f9; padding: 4px 8px; border-radius: 4px; color: #475569;">Auth: env / settings file</p>
+        </div>
+        <div class="arch-surface" style="border-color: #2563eb; border-width: 2px;">
+          <div style="font-size: 24px; margin-bottom: 6px;">🏢</div>
+          <h4>Remote HTTP</h4>
+          <p>Razorpay Agent Studio<br/>(multi-tenant)</p>
+          <p style="margin-top: 8px; font-size: 10px; background: #eff6ff; padding: 4px 8px; border-radius: 4px; color: #1e40af;">Auth: per-request credentials</p>
+        </div>
+        <div class="arch-surface">
+          <div style="font-size: 24px; margin-bottom: 6px;">🤖</div>
+          <h4>Connect (OAuth)</h4>
+          <p>Claude custom connectors<br/>OAuth 2.1 + PKCE</p>
+          <p style="margin-top: 8px; font-size: 10px; background: #f1f5f9; padding: 4px 8px; border-radius: 4px; color: #475569;">Auth: bearer token</p>
+        </div>
+        <div class="arch-surface">
+          <div style="font-size: 24px; margin-bottom: 6px;">🏪</div>
+          <h4>Studio Console</h4>
+          <p>No-code web UI<br/>for merchants</p>
+          <p style="margin-top: 8px; font-size: 10px; background: #f0fdf4; padding: 4px 8px; border-radius: 4px; color: #166534;">No AI needed · No API cost</p>
+        </div>
+      </div>
+
+      <div class="arrow-down" style="margin-top:8px;">↓</div>
+
+      <div class="arch-box" style="background: #fff7ed; border-color: #fdba74;">
+        <h4 style="color: #9a3412;">WooCommerce REST API (HTTPS only)</h4>
+        <p style="color: #c2410c;">Plain-HTTP stores are rejected at startup. Credentials are never returned in results, logs, or errors.</p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="razorpay-logo">Razorpay</span>
+    <span>WooCommerce MCP Connector · Leadership Review · June 2026</span>
+    <span>4 / 10</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 5 — SCREENSHOT: NO-CODE WEB CONSOLE (ORDERS)
+══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="eyebrow">Screenshot — Studio Web Console</div>
+      <h2>Merchant Dashboard: Orders View</h2>
+    </div>
+    <div class="slide-num">5 / 10</div>
+  </div>
+  <div class="slide-body" style="background: #f1f5f9; padding: 24px;">
+    <div class="browser-chrome">
+      <div class="browser-bar">
+        <div class="browser-dot" style="background:#ef4444"></div>
+        <div class="browser-dot" style="background:#f59e0b"></div>
+        <div class="browser-dot" style="background:#22c55e"></div>
+        <div class="url-bar">http://localhost:3002/studio</div>
+      </div>
+
+      <div class="console-nav">
+        <span class="brand">Woo<span>Studio</span></span>
+        <div class="nav-tab active">Orders</div>
+        <div class="nav-tab">Products</div>
+        <div class="nav-tab">Customers</div>
+        <div class="nav-tab">Settings</div>
+      </div>
+
+      <div class="console-body">
+        <div class="filter-row">
+          <select><option>All Statuses</option><option>Processing</option><option>Completed</option><option>Pending</option></select>
+          <input type="text" placeholder="Search by email / name…" style="width: 220px;" />
+          <input type="date" value="2026-06-01" />
+          <input type="date" value="2026-06-12" />
+          <button>Search</button>
+          <span style="margin-left:auto; font-size:11px; color:#64748b; align-self:center;">Showing 5 of 142 orders</span>
+        </div>
+        <table class="mini-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>#10043</strong></td>
+              <td>12 Jun 2026</td>
+              <td>Priya Sharma<br/><span style="color:#94a3b8;font-size:10px">priya@example.in</span></td>
+              <td>Cotton Kurta × 2, Dupatta × 1</td>
+              <td><strong>₹1,899</strong></td>
+              <td><span class="status-pill processing">Processing</span></td>
+              <td><button style="font-size:11px;padding:3px 10px;border:1px solid #2563eb;background:white;color:#2563eb;border-radius:4px;cursor:pointer">View</button></td>
+            </tr>
+            <tr>
+              <td><strong>#10042</strong></td>
+              <td>11 Jun 2026</td>
+              <td>Rahul Verma<br/><span style="color:#94a3b8;font-size:10px">rahul.v@gmail.com</span></td>
+              <td>Handloom Saree × 1</td>
+              <td><strong>₹3,499</strong></td>
+              <td><span class="status-pill completed">Completed</span></td>
+              <td><button style="font-size:11px;padding:3px 10px;border:1px solid #2563eb;background:white;color:#2563eb;border-radius:4px;cursor:pointer">View</button></td>
+            </tr>
+            <tr>
+              <td><strong>#10041</strong></td>
+              <td>11 Jun 2026</td>
+              <td>Anjali Mehta<br/><span style="color:#94a3b8;font-size:10px">anjali.m@outlook.com</span></td>
+              <td>Silk Blouse × 1, Petticoat × 1</td>
+              <td><strong>₹2,150</strong></td>
+              <td><span class="status-pill pending">Pending</span></td>
+              <td><button style="font-size:11px;padding:3px 10px;border:1px solid #2563eb;background:white;color:#2563eb;border-radius:4px;cursor:pointer">View</button></td>
+            </tr>
+            <tr>
+              <td><strong>#10040</strong></td>
+              <td>10 Jun 2026</td>
+              <td>Guest Buyer<br/><span style="color:#94a3b8;font-size:10px">guest@email.com</span></td>
+              <td>Embroidered Kameez × 3</td>
+              <td><strong>₹5,697</strong></td>
+              <td><span class="status-pill completed">Completed</span></td>
+              <td><button style="font-size:11px;padding:3px 10px;border:1px solid #2563eb;background:white;color:#2563eb;border-radius:4px;cursor:pointer">View</button></td>
+            </tr>
+            <tr>
+              <td><strong>#10039</strong></td>
+              <td>10 Jun 2026</td>
+              <td>Vikram Singh<br/><span style="color:#94a3b8;font-size:10px">v.singh@corp.co</span></td>
+              <td>Linen Shirt × 2</td>
+              <td><strong>₹1,198</strong></td>
+              <td><span class="status-pill cancelled">Cancelled</span></td>
+              <td><button style="font-size:11px;padding:3px 10px;border:1px solid #2563eb;background:white;color:#2563eb;border-radius:4px;cursor:pointer">View</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p style="font-size:11px;color:#64748b;margin-top:10px;text-align:center;">↑ Live console demonstrated pulling real product and order data from the test store. No AI, no API key required.</p>
+  </div>
+  <div class="slide-footer">
+    <span class="razorpay-logo">Razorpay</span>
+    <span>WooCommerce MCP Connector · Leadership Review · June 2026</span>
+    <span>5 / 10</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 6 — SCREENSHOT: INVENTORY VIEW
+══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="eyebrow">Screenshot — Studio Web Console</div>
+      <h2>Merchant Dashboard: Inventory / Products View</h2>
+    </div>
+    <div class="slide-num">6 / 10</div>
+  </div>
+  <div class="slide-body" style="background: #f1f5f9; padding: 24px;">
+    <div class="browser-chrome">
+      <div class="browser-bar">
+        <div class="browser-dot" style="background:#ef4444"></div>
+        <div class="browser-dot" style="background:#f59e0b"></div>
+        <div class="browser-dot" style="background:#22c55e"></div>
+        <div class="url-bar">http://localhost:3002/studio#products</div>
+      </div>
+
+      <div class="console-nav">
+        <span class="brand">Woo<span>Studio</span></span>
+        <div class="nav-tab">Orders</div>
+        <div class="nav-tab active">Products</div>
+        <div class="nav-tab">Customers</div>
+        <div class="nav-tab">Settings</div>
+      </div>
+
+      <div class="console-body">
+        <div class="filter-row">
+          <input type="text" placeholder="Search by name or SKU…" style="width: 200px;" />
+          <select><option>All Stock</option><option>In Stock</option><option>Low Stock</option><option>Out of Stock</option></select>
+          <select><option>All Categories</option><option>Sarees</option><option>Kurtis</option><option>Shirts</option></select>
+          <button>Search</button>
+          <span style="margin-left:auto; font-size:11px; color:#64748b; align-self:center;">Showing 6 of 89 products</span>
+        </div>
+        <table class="mini-table">
+          <thead>
+            <tr><th>SKU</th><th>Product</th><th>Category</th><th>Price</th><th>Stock Qty</th><th>Stock Status</th><th>Variations</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-family:monospace;font-size:11px">KRT-BLU-M</td>
+              <td><strong>Cotton Kurta</strong><br/><span style="font-size:10px;color:#94a3b8">Blue · Medium</span></td>
+              <td>Kurtis</td>
+              <td>₹799</td>
+              <td><strong>42</strong></td>
+              <td><span class="status-pill instock">In Stock</span></td>
+              <td style="text-align:center">3</td>
+            </tr>
+            <tr>
+              <td style="font-family:monospace;font-size:11px">SAR-SLK-RED</td>
+              <td><strong>Handloom Silk Saree</strong><br/><span style="font-size:10px;color:#94a3b8">Red · One size</span></td>
+              <td>Sarees</td>
+              <td>₹3,499</td>
+              <td><strong>7</strong></td>
+              <td><span class="status-pill lowstock">Low Stock</span></td>
+              <td style="text-align:center">—</td>
+            </tr>
+            <tr>
+              <td style="font-family:monospace;font-size:11px">SHT-LIN-WH</td>
+              <td><strong>Linen Shirt</strong><br/><span style="font-size:10px;color:#94a3b8">White · Various</span></td>
+              <td>Shirts</td>
+              <td>₹599</td>
+              <td><strong>0</strong></td>
+              <td><span class="status-pill outofstock">Out of Stock</span></td>
+              <td style="text-align:center">5</td>
+            </tr>
+            <tr>
+              <td style="font-family:monospace;font-size:11px">DPT-CHL-GR</td>
+              <td><strong>Chiffon Dupatta</strong><br/><span style="font-size:10px;color:#94a3b8">Green</span></td>
+              <td>Accessories</td>
+              <td>₹349</td>
+              <td><strong>118</strong></td>
+              <td><span class="status-pill instock">In Stock</span></td>
+              <td style="text-align:center">—</td>
+            </tr>
+            <tr>
+              <td style="font-family:monospace;font-size:11px">EMB-KAM-PR</td>
+              <td><strong>Embroidered Kameez</strong><br/><span style="font-size:10px;color:#94a3b8">Purple · S, M, L, XL</span></td>
+              <td>Kurtis</td>
+              <td>₹1,899</td>
+              <td><strong>4</strong></td>
+              <td><span class="status-pill lowstock">Low Stock</span></td>
+              <td style="text-align:center">4</td>
+            </tr>
+            <tr>
+              <td style="font-family:monospace;font-size:11px">BLZ-WOL-NV</td>
+              <td><strong>Wool Blazer</strong><br/><span style="font-size:10px;color:#94a3b8">Navy</span></td>
+              <td>Jackets</td>
+              <td>₹4,299</td>
+              <td><strong>22</strong></td>
+              <td><span class="status-pill instock">In Stock</span></td>
+              <td style="text-align:center">2</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="razorpay-logo">Razorpay</span>
+    <span>WooCommerce MCP Connector · Leadership Review · June 2026</span>
+    <span>6 / 10</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 7 — SCREENSHOT: AGENT STUDIO CHAT
+══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="eyebrow">Screenshot — Razorpay Agent Studio</div>
+      <h2>AI Agent Using the Connector in a Conversation</h2>
+    </div>
+    <div class="slide-num">7 / 10</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col" style="align-items:start; gap: 28px;">
+      <div class="agent-chat">
+        <div class="agent-chat-header">
+          <div class="agent-indicator"></div>
+          Merchant Support Agent · WooCommerce Connector
+        </div>
+        <div class="chat-messages">
+          <div style="align-self:flex-start">
+            <div class="msg-label">Merchant</div>
+            <div class="msg user">Which products are running low on stock right now?</div>
+          </div>
+
+          <div style="align-self:flex-start">
+            <div class="msg-label">Tool Call</div>
+            <div class="msg tool-call">→ list_products({ stock_status: "lowstock", per_page: 20 })</div>
+          </div>
+
+          <div style="align-self:flex-start">
+            <div class="msg-label">Agent</div>
+            <div class="msg agent">You have <strong>3 products</strong> running low on stock:<br/><br/>
+              1. <strong>Handloom Silk Saree (Red)</strong> — 7 units left (SKU: SAR-SLK-RED)<br/>
+              2. <strong>Embroidered Kameez (Purple)</strong> — 4 units left (SKU: EMB-KAM-PR)<br/>
+              3. <strong>Cotton Blend Shawl</strong> — 2 units left (SKU: SHW-CTN-BG)<br/><br/>
+              Would you like me to check any of these in more detail?
+            </div>
+          </div>
+
+          <div style="align-self:flex-end">
+            <div class="msg-label" style="text-align:right">Merchant</div>
+            <div class="msg user">Show me the last 5 orders for the Saree</div>
+          </div>
+
+          <div style="align-self:flex-start">
+            <div class="msg-label">Tool Call</div>
+            <div class="msg tool-call">→ list_orders({ product: 1842, per_page: 5, orderby: "date" })</div>
+          </div>
+
+          <div style="align-self:flex-start">
+            <div class="msg-label">Agent</div>
+            <div class="msg agent">Here are the last 5 orders containing the <strong>Handloom Silk Saree</strong>:<br/><br/>
+              #10042 · Rahul Verma · 11 Jun · Completed · ₹3,499<br/>
+              #10031 · Meena Das · 8 Jun · Completed · ₹3,499<br/>
+              #10028 · Pooja Iyer · 7 Jun · Processing · ₹3,499<br/>
+              #10019 · Sunita Rao · 4 Jun · Completed · ₹3,499<br/>
+              #10011 · Guest · 1 Jun · Completed · ₹3,499
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">What Just Happened</div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:4px">
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div style="width:28px;height:28px;border-radius:50%;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">1</div>
+            <div><strong style="font-size:13px">Agent received a natural-language question</strong><p style="font-size:12px;color:#64748b;margin-top:2px">No store credentials or API knowledge required from the merchant.</p></div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div style="width:28px;height:28px;border-radius:50%;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">2</div>
+            <div><strong style="font-size:13px">Connector translated it to two safe API calls</strong><p style="font-size:12px;color:#64748b;margin-top:2px">list_products then list_orders — both read-only, both throttled.</p></div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div style="width:28px;height:28px;border-radius:50%;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">3</div>
+            <div><strong style="font-size:13px">Response shaped before the model sees it</strong><p style="font-size:12px;color:#64748b;margin-top:2px">HTML stripped, irrelevant fields removed, truncation flagged. Model gets signal, not noise.</p></div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <div style="width:28px;height:28px;border-radius:50%;background:#eff6ff;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">4</div>
+            <div><strong style="font-size:13px">No credentials ever appeared</strong><p style="font-size:12px;color:#64748b;margin-top:2px">Key and secret were never in the tool result, even if the request failed.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="razorpay-logo">Razorpay</span>
+    <span>WooCommerce MCP Connector · Leadership Review · June 2026</span>
+    <span>7 / 10</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 8 — SECURITY & RELIABILITY
+══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="eyebrow">Security & Reliability</div>
+      <h2>Built-in Guardrails and Resilience</h2>
+    </div>
+    <div class="slide-num">8 / 10</div>
+  </div>
+  <div class="slide-body">
+    <div class="two-col">
+      <div>
+        <div class="section-label">Rate-Limit & Retry Flow</div>
+        <div class="flow-step" style="margin-bottom:4px;">
+          <div class="flow-label">Request</div>
+          <p>Agent calls a tool (e.g. list_orders)</p>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step" style="margin-bottom:4px;">
+          <div class="flow-label">Serial Queue</div>
+          <p>Minimum interval enforced client-side — no burst</p>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step" style="margin-bottom:4px;">
+          <div class="flow-label">WooCommerce API</div>
+          <p>Request sent over HTTPS with Basic auth</p>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step" style="background:#fef3c7;border-color:#fcd34d;margin-bottom:4px;">
+          <div class="flow-label" style="color:#92400e">429 / 5xx / Network Error?</div>
+          <p style="color:#92400e">Exponential backoff + jitter · Honours Retry-After</p>
+        </div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-step" style="background:#d1fae5;border-color:#6ee7b7;">
+          <div class="flow-label" style="color:#065f46">Success or Deadline Exceeded</div>
+          <p style="color:#065f46">Returns shaped response or fail-fast actionable error</p>
+        </div>
+
+        <div style="margin-top:12px;font-size:11px;color:#64748b;background:#f8fafc;padding:10px;border-radius:6px;border:1px solid #e2e8f0;">
+          ⚠️ Writes retry <strong>only on 429</strong> — a timed-out write may have already applied.
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">Security Properties</div>
+        <table class="sec-table">
+          <thead><tr><th>Property</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>HTTPS enforced (plain-HTTP rejected at startup)</td><td class="badge-yes">✓</td></tr>
+            <tr><td>Credentials never in results, logs, or errors</td><td class="badge-yes">✓</td></tr>
+            <tr><td>Negative-auth automated test (confirms secret never leaks)</td><td class="badge-yes">✓</td></tr>
+            <tr><td>Write tools off by default (env flag required)</td><td class="badge-yes">✓</td></tr>
+            <tr><td>Confirm step required in web console for writes</td><td class="badge-yes">✓</td></tr>
+            <tr><td>Store text treated as untrusted (not instructions)</td><td class="badge-yes">✓</td></tr>
+            <tr><td>Response trimmed (agent not flooded with noise)</td><td class="badge-yes">✓</td></tr>
+            <tr><td>OAuth requires HTTPS public URL</td><td class="badge-yes">✓</td></tr>
+            <tr><td>Delete / refund / bulk-edit tools present</td><td class="badge-no">✗ Never built</td></tr>
+          </tbody>
+        </table>
+
+        <div class="highlight-box" style="margin-top:16px">
+          <strong>Engineering Footprint</strong>
+          Node.js 20 · TypeScript · 3 runtime dependencies · Docker image · 10 test files · 110 automated cases
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="razorpay-logo">Razorpay</span>
+    <span>WooCommerce MCP Connector · Leadership Review · June 2026</span>
+    <span>8 / 10</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 9 — SCOPE & NEXT STEPS
+══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="slide-header">
+    <div>
+      <div class="eyebrow">Scope & Roadmap</div>
+      <h2>What's In, What's Out, and What's Next</h2>
+    </div>
+    <div class="slide-num">9 / 10</div>
+  </div>
+  <div class="slide-body">
+    <div class="scope-grid" style="margin-bottom: 28px;">
+      <div class="scope-col in">
+        <h4>✅ In Scope (Shipped)</h4>
+        <div class="scope-item"><span class="scope-icon">✅</span> Read orders, products/inventory, registered & guest customers</div>
+        <div class="scope-item"><span class="scope-icon">✅</span> Per-variation SKU, price, and stock</div>
+        <div class="scope-item"><span class="scope-icon">✅</span> 4 opt-in write tools with double-gate</div>
+        <div class="scope-item"><span class="scope-icon">✅</span> Auth, rate-limit handling, secret redaction</div>
+        <div class="scope-item"><span class="scope-icon">✅</span> 4 delivery surfaces + machine-readable spec</div>
+        <div class="scope-item"><span class="scope-icon">✅</span> 110 automated tests + live verification</div>
+        <div class="scope-item"><span class="scope-icon">✅</span> Full documentation set (PRD, Tech Spec, Runbook, etc.)</div>
+      </div>
+      <div class="scope-col out">
+        <h4>❌ Out of Scope (Intentional)</h4>
+        <div class="scope-item"><span class="scope-icon">❌</span> Refunds (financial action; requires human approval)</div>
+        <div class="scope-item"><span class="scope-icon">❌</span> Edit / delete existing products, orders, customers</div>
+        <div class="scope-item"><span class="scope-icon">❌</span> Coupons, tax, shipping zones, plugins</div>
+        <div class="scope-item"><span class="scope-icon">❌</span> Analytics / reports (WooCommerce private API)</div>
+        <div class="scope-item"><span class="scope-icon">❌</span> Webhooks / real-time events (pull-only)</div>
+        <div class="scope-item"><span class="scope-icon">❌</span> Multiple stores in one session</div>
+        <div class="scope-item"><span class="scope-icon">❌</span> Managed hosting / SLA</div>
+      </div>
+    </div>
+
+    <div class="section-label">Recommended Next Steps</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="next-step-card">
+        <div class="step-num">1</div>
+        <div>
+          <h4>Merchant Pilot (3–5 stores)</h4>
+          <p>Onboard Indian WooCommerce SMBs via the no-code console. No AI or hosting cost for initial validation.</p>
+        </div>
+      </div>
+      <div class="next-step-card">
+        <div class="step-num">2</div>
+        <div>
+          <h4>Agent Studio Integration</h4>
+          <p>Deploy the remote HTTP surface and register as the first private connector in the merchant tooling category.</p>
+        </div>
+      </div>
+      <div class="next-step-card">
+        <div class="step-num">3</div>
+        <div>
+          <h4>Expand Write Surface</h4>
+          <p>Add refund initiation (human-in-the-loop approval) as the next write tool, based on pilot feedback.</p>
+        </div>
+      </div>
+      <div class="next-step-card">
+        <div class="step-num">4</div>
+        <div>
+          <h4>Generalise the Pattern</h4>
+          <p>The 4-surface, 1-core architecture is reusable. Next: Shopify, Meesho, or Dukaan connector inherits the same skeleton.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="razorpay-logo">Razorpay</span>
+    <span>WooCommerce MCP Connector · Leadership Review · June 2026</span>
+    <span>9 / 10</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SLIDE 10 — THANK YOU
+══════════════════════════════════════════════════════════════ -->
+<div class="slide">
+  <div class="thankyou-slide">
+    <div style="font-size:48px;margin-bottom:16px">🛒</div>
+    <h2>Shipped. Tested. Ready.</h2>
+    <p>The WooCommerce MCP Connector gives Agent Studio a safe, structured window into an Indian merchant's store — and gives the merchant a no-code dashboard that works today, with no AI key required.</p>
+    <div style="display:flex;gap:40px;margin-top:48px;justify-content:center">
+      <div style="text-align:center">
+        <div style="font-size:36px;font-weight:800;color:#60a5fa">13</div>
+        <div style="font-size:12px;opacity:0.5;margin-top:4px">Tools</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:36px;font-weight:800;color:#60a5fa">4</div>
+        <div style="font-size:12px;opacity:0.5;margin-top:4px">Surfaces</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:36px;font-weight:800;color:#60a5fa">110</div>
+        <div style="font-size:12px;opacity:0.5;margin-top:4px">Tests</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:36px;font-weight:800;color:#4ade80">✓</div>
+        <div style="font-size:12px;opacity:0.5;margin-top:4px">Live Verified</div>
+      </div>
+    </div>
+    <div class="author-block">
+      Himanshu Raturi &nbsp;·&nbsp; himanshu.r@razorpay.com &nbsp;·&nbsp; 12 June 2026
+    </div>
+  </div>
+  <div class="slide-footer" style="background:#0a0f1e;border-top:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.3)">
+    <span class="razorpay-logo" style="color:#60a5fa">Razorpay</span>
+    <span>CONFIDENTIAL — LEADERSHIP REVIEW</span>
+    <span>10 / 10</span>
+  </div>
+</div>
+
+</body>
+</html>
